@@ -1,94 +1,153 @@
-import { tests, bookings, reports, type Test, type InsertTest, type Booking, type InsertBooking, type Report, type InsertReport } from "@shared/schema";
-import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { tests, bookings, reports, type Test, type InsertTest, type Booking, type InsertBooking, type Report, type InsertReport, type User, type InsertUser } from "@shared/schema";
 
 export interface IStorage {
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+
   getTests(): Promise<Test[]>;
   getTest(id: number): Promise<Test | undefined>;
-  createTest(test: InsertTest): Promise<Test>; // Added for seeding
+  createTest(test: InsertTest): Promise<Test>;
   createBooking(booking: InsertBooking): Promise<Booking>;
   getBookings(): Promise<(Booking & { test: Test })[]>;
-  getBooking(id: number): Promise<(Booking & { test: Test, report: Report | null }) | undefined>;
+  getBooking(id: number): Promise<(Booking & { test: Test; report: Report | null }) | undefined>;
   updateBookingStatus(id: number, status: string): Promise<Booking>;
   createReport(report: InsertReport): Promise<Report>;
   getReport(id: number): Promise<Report | undefined>;
   getReportByBookingId(bookingId: number): Promise<Report | undefined>;
 }
 
-export class DatabaseStorage implements IStorage {
+export class MemStorage implements IStorage {
+  private users: Map<number, User>;
+  private tests: Map<number, Test>;
+  private bookings: Map<number, Booking>;
+  private reports: Map<number, Report>;
+  private userIdCounter: number;
+  private testIdCounter: number;
+  private bookingIdCounter: number;
+  private reportIdCounter: number;
+
+  constructor() {
+    this.users = new Map();
+    this.tests = new Map();
+    this.bookings = new Map();
+    this.reports = new Map();
+    this.userIdCounter = 1;
+    this.testIdCounter = 1;
+    this.bookingIdCounter = 1;
+    this.reportIdCounter = 1;
+
+    // Seed admin user
+    this.createUser({
+      username: "admin",
+      password: "admin", // In a real app, hash this!
+      firstName: "Admin",
+      lastName: "User",
+      email: "admin@medilab.com",
+    });
+  }
+
+  async getUser(id: number): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(
+      (user) => user.username === username,
+    );
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = this.userIdCounter++;
+    const user: User = {
+      ...insertUser,
+      id,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      profileImageUrl: insertUser.profileImageUrl || null,
+      email: insertUser.email || null,
+      firstName: insertUser.firstName || null,
+      lastName: insertUser.lastName || null,
+    };
+    this.users.set(id, user);
+    return user;
+  }
+
   async getTests(): Promise<Test[]> {
-    return await db.select().from(tests);
+    return Array.from(this.tests.values());
   }
 
   async getTest(id: number): Promise<Test | undefined> {
-    const [test] = await db.select().from(tests).where(eq(tests.id, id));
-    return test;
+    return this.tests.get(id);
   }
 
   async createTest(insertTest: InsertTest): Promise<Test> {
-    const [test] = await db.insert(tests).values(insertTest).returning();
+    const id = this.testIdCounter++;
+    const test: Test = { ...insertTest, id };
+    this.tests.set(id, test);
     return test;
   }
 
   async createBooking(insertBooking: InsertBooking): Promise<Booking> {
-    const [booking] = await db.insert(bookings).values(insertBooking).returning();
+    const id = this.bookingIdCounter++;
+    const booking: Booking = {
+      ...insertBooking,
+      id,
+      createdAt: new Date(),
+      status: "pending",
+      userId: insertBooking.userId ?? null
+    };
+    this.bookings.set(id, booking);
     return booking;
   }
 
   async getBookings(): Promise<(Booking & { test: Test })[]> {
-    // Join with tests table to get test details
-    const result = await db
-      .select({
-        booking: bookings,
-        test: tests,
-      })
-      .from(bookings)
-      .innerJoin(tests, eq(bookings.testId, tests.id));
-    
-    return result.map(({ booking, test }) => ({ ...booking, test }));
+    const results: (Booking & { test: Test })[] = [];
+    for (const booking of Array.from(this.bookings.values())) {
+      const test = this.tests.get(booking.testId);
+      if (test) {
+        results.push({ ...booking, test });
+      }
+    }
+    return results;
   }
 
-  async getBooking(id: number): Promise<(Booking & { test: Test, report: Report | null }) | undefined> {
-    const result = await db
-      .select({
-        booking: bookings,
-        test: tests,
-        report: reports,
-      })
-      .from(bookings)
-      .innerJoin(tests, eq(bookings.testId, tests.id))
-      .leftJoin(reports, eq(bookings.id, reports.bookingId))
-      .where(eq(bookings.id, id));
-
-    if (result.length === 0) return undefined;
-
-    const { booking, test, report } = result[0];
+  async getBooking(id: number): Promise<(Booking & { test: Test; report: Report | null }) | undefined> {
+    const booking = this.bookings.get(id);
+    if (!booking) return undefined;
+    const test = this.tests.get(booking.testId);
+    if (!test) return undefined;
+    const report = Array.from(this.reports.values()).find(r => r.bookingId === id) || null;
     return { ...booking, test, report };
   }
 
   async updateBookingStatus(id: number, status: string): Promise<Booking> {
-    const [booking] = await db
-      .update(bookings)
-      .set({ status: status as any })
-      .where(eq(bookings.id, id))
-      .returning();
-    return booking;
+    const booking = this.bookings.get(id);
+    if (!booking) throw new Error("Booking not found");
+    const updatedBooking = { ...booking, status: status as any };
+    this.bookings.set(id, updatedBooking);
+    return updatedBooking;
   }
 
   async createReport(insertReport: InsertReport): Promise<Report> {
-    const [report] = await db.insert(reports).values(insertReport).returning();
+    const id = this.reportIdCounter++;
+    const report: Report = {
+      ...insertReport,
+      id,
+      uploadedAt: new Date(),
+      status: "generated"
+    };
+    this.reports.set(id, report);
     return report;
   }
 
   async getReport(id: number): Promise<Report | undefined> {
-    const [report] = await db.select().from(reports).where(eq(reports.id, id));
-    return report;
+    return this.reports.get(id);
   }
 
   async getReportByBookingId(bookingId: number): Promise<Report | undefined> {
-    const [report] = await db.select().from(reports).where(eq(reports.bookingId, bookingId));
-    return report;
+    return Array.from(this.reports.values()).find(r => r.bookingId === bookingId);
   }
 }
 
-export const storage = new DatabaseStorage();
+export const storage = new MemStorage();

@@ -8,6 +8,7 @@ import Home from "@/pages/Home";
 import BookTest from "@/pages/BookTest";
 import Reports from "@/pages/Reports";
 import AdminDashboard from "@/pages/AdminDashboard";
+import Login from "@/pages/Login";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 
@@ -21,6 +22,7 @@ function Router() {
           <Route path="/book" component={BookTest} />
           <Route path="/reports" component={Reports} />
           <Route path="/admin" component={AdminDashboard} />
+          <Route path="/auth" component={Login} />
           <Route component={NotFound} />
         </Switch>
       </main>

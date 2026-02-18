@@ -14,7 +14,7 @@ export default function Home() {
       <section className="relative overflow-hidden bg-slate-50 pt-20 pb-32 lg:pt-32 lg:pb-40 hero-gradient">
         <div className="container mx-auto px-4 relative z-10">
           <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
-            <motion.div 
+            <motion.div
               className="lg:w-1/2 space-y-8"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -24,16 +24,16 @@ export default function Home() {
                 <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                 Trusted by 10,000+ Patients
               </div>
-              
+
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-heading text-slate-900 leading-[1.1]">
                 Advanced Diagnostics, <br />
                 <span className="text-primary">Compassionate Care</span>
               </h1>
-              
+
               <p className="text-lg text-slate-600 leading-relaxed max-w-xl">
                 Experience fast, accurate, and reliable blood testing services from the comfort of your home or at our state-of-the-art laboratory centers.
               </p>
-              
+
               <div className="flex flex-wrap gap-4">
                 <Link href="/book">
                   <Button size="lg" className="h-12 px-8 text-base shadow-xl shadow-primary/20 hover:scale-105 transition-transform">
@@ -64,7 +64,7 @@ export default function Home() {
               </div>
             </motion.div>
 
-            <motion.div 
+            <motion.div
               className="lg:w-1/2 relative"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -72,9 +72,9 @@ export default function Home() {
             >
               <div className="relative rounded-3xl overflow-hidden shadow-2xl border-8 border-white">
                 {/* laboratory scientist looking into microscope */}
-                <img 
-                  src="https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&q=80&w=1000" 
-                  alt="Laboratory Scientist" 
+                <img
+                  src="https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&q=80&w=1000"
+                  alt="Laboratory Scientist"
                   className="w-full h-auto object-cover"
                 />
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-8">
@@ -120,7 +120,7 @@ export default function Home() {
                       <div className="p-3 bg-blue-50 rounded-xl group-hover:bg-blue-100 transition-colors">
                         <Microscope className="h-6 w-6 text-primary" />
                       </div>
-                      <span className="font-bold text-lg text-primary">${(test.price / 100).toFixed(2)}</span>
+                      <span className="font-bold text-lg text-primary">₹{(test.price / 100).toFixed(2)}</span>
                     </div>
                     <h3 className="text-xl font-bold text-slate-900 mb-2 group-hover:text-primary transition-colors">
                       {test.name}
@@ -191,13 +191,13 @@ export default function Home() {
       <section className="py-20 bg-primary relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2" />
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-black/5 rounded-full blur-3xl -translate-x-1/2 translate-y-1/2" />
-        
+
         <div className="container mx-auto px-4 text-center relative z-10">
           <h2 className="text-3xl md:text-4xl font-bold font-heading text-white mb-6">
             Prioritize Your Health Today
           </h2>
           <p className="text-blue-100 text-lg max-w-2xl mx-auto mb-10">
-            Don't wait for symptoms. Regular checkups can help detect issues early. 
+            Don't wait for symptoms. Regular checkups can help detect issues early.
             Book a test now and take the first step towards a healthier life.
           </p>
           <Link href="/book">

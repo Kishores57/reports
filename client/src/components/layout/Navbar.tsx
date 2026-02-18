@@ -39,9 +39,8 @@ export function Navbar() {
         <div className="hidden md:flex items-center gap-8">
           {links.map((link) => (
             <Link key={link.href} href={link.href}>
-              <span className={`text-sm font-medium transition-colors hover:text-primary cursor-pointer ${
-                location === link.href ? "text-primary" : "text-muted-foreground"
-              }`}>
+              <span className={`text-sm font-medium transition-colors hover:text-primary cursor-pointer ${location === link.href ? "text-primary" : "text-muted-foreground"
+                }`}>
                 {link.label}
               </span>
             </Link>
@@ -60,7 +59,7 @@ export function Navbar() {
               </Button>
             </div>
           ) : (
-            <Link href="/api/login">
+            <Link href="/auth">
               <Button variant="outline" size="sm" className="gap-2">
                 <ShieldCheck className="h-4 w-4" />
                 Staff Login
@@ -90,7 +89,7 @@ export function Navbar() {
             <div className="container mx-auto px-4 py-4 flex flex-col gap-4">
               {links.map((link) => (
                 <Link key={link.href} href={link.href}>
-                  <span 
+                  <span
                     className={`text-sm font-medium block py-2 ${location === link.href ? "text-primary" : "text-foreground"}`}
                     onClick={() => setIsOpen(false)}
                   >
@@ -105,7 +104,7 @@ export function Navbar() {
                     Logout
                   </Button>
                 ) : (
-                  <Link href="/api/login">
+                  <Link href="/auth">
                     <Button variant="outline" className="w-full justify-start">
                       <ShieldCheck className="h-4 w-4 mr-2" />
                       Staff Login

@@ -2,17 +2,17 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
-import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth"; // Import auth setup
+// import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth"; // Import auth setup
 import { z } from "zod";
+import { setupAuth } from "./auth";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  
+
   // Setup Auth
-  await setupAuth(app);
-  registerAuthRoutes(app);
+  setupAuth(app);
 
   // === SEED DATA ===
   const existingTests = await storage.getTests();
@@ -20,7 +20,7 @@ export async function registerRoutes(
     await storage.createTest({
       name: "Complete Blood Count (CBC)",
       description: "Measures overall health and detects a variety of disorders, such as anemia, infection and leukemia.",
-      price: 5000, // $50.00
+      price: 50000, // ₹500.00
       sampleType: "Blood",
       turnaroundTime: "24 hours",
       category: "Hematology",
@@ -28,7 +28,7 @@ export async function registerRoutes(
     await storage.createTest({
       name: "Lipid Profile",
       description: "Measures cholesterol levels to assess heart health.",
-      price: 7500, // $75.00
+      price: 100000, // ₹1000.00
       sampleType: "Blood",
       turnaroundTime: "24 hours",
       category: "Cardiology",
@@ -36,7 +36,7 @@ export async function registerRoutes(
     await storage.createTest({
       name: "Thyroid Function Test",
       description: "Checks how well your thyroid is working.",
-      price: 6000, // $60.00
+      price: 80000, // ₹800.00
       sampleType: "Blood",
       turnaroundTime: "24-48 hours",
       category: "Endocrinology",
@@ -44,7 +44,7 @@ export async function registerRoutes(
     await storage.createTest({
       name: "Liver Function Test",
       description: "Checks liver health and detects liver damage.",
-      price: 5500, // $55.00
+      price: 70000, // ₹700.00
       sampleType: "Blood",
       turnaroundTime: "24 hours",
       category: "Hepatology",
@@ -52,7 +52,7 @@ export async function registerRoutes(
     await storage.createTest({
       name: "Kidney Function Test",
       description: "Checks how well your kidneys are working.",
-      price: 5500, // $55.00
+      price: 70000, // ₹700.00
       sampleType: "Blood",
       turnaroundTime: "24 hours",
       category: "Nephrology",
@@ -96,7 +96,7 @@ export async function registerRoutes(
   app.get(api.bookings.list.path, async (req, res) => {
     // In a real app, protect this route with authentication (Admin only)
     if (!req.isAuthenticated()) {
-       return res.status(401).json({ message: "Unauthorized" });
+      return res.status(401).json({ message: "Unauthorized" });
     }
     const bookings = await storage.getBookings();
     res.json(bookings);
@@ -114,7 +114,7 @@ export async function registerRoutes(
 
   app.patch(api.bookings.updateStatus.path, async (req, res) => {
     if (!req.isAuthenticated()) {
-       return res.status(401).json({ message: "Unauthorized" });
+      return res.status(401).json({ message: "Unauthorized" });
     }
     const { status } = req.body;
     const booking = await storage.updateBookingStatus(Number(req.params.id), status);
@@ -124,7 +124,7 @@ export async function registerRoutes(
   // Reports
   app.post(api.reports.upload.path, async (req, res) => {
     if (!req.isAuthenticated()) {
-       return res.status(401).json({ message: "Unauthorized" });
+      return res.status(401).json({ message: "Unauthorized" });
     }
     try {
       const input = api.reports.upload.input.parse(req.body);

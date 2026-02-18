@@ -51,7 +51,7 @@ export default function BookTest() {
       ...data,
       bookingDate: format(data.bookingDate, "yyyy-MM-dd"),
     };
-    
+
     // @ts-ignore - casting mismatch between date object and date string
     createBooking.mutate(formattedData, {
       onSuccess: () => {
@@ -62,10 +62,10 @@ export default function BookTest() {
 
   const nextStep = async () => {
     // Validate fields for current step
-    const fieldsToValidate = step === 1 
+    const fieldsToValidate = step === 1
       ? ['testId', 'bookingDate', 'timeSlot'] as const
       : ['patientName', 'age', 'phone', 'email', 'address'] as const;
-      
+
     const isValid = await form.trigger(fieldsToValidate);
     if (isValid) setStep(step + 1);
   };
@@ -126,7 +126,7 @@ export default function BookTest() {
           <CardContent>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                
+
                 {step === 1 && (
                   <motion.div
                     initial={{ opacity: 0, x: -20 }}
@@ -139,8 +139,8 @@ export default function BookTest() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Select Test Type</FormLabel>
-                          <Select 
-                            onValueChange={field.onChange} 
+                          <Select
+                            onValueChange={field.onChange}
                             defaultValue={field.value?.toString()}
                             disabled={isLoadingTests}
                           >
@@ -154,7 +154,7 @@ export default function BookTest() {
                                 <SelectItem key={test.id} value={test.id.toString()}>
                                   <div className="flex flex-col items-start py-1">
                                     <span className="font-medium">{test.name}</span>
-                                    <span className="text-xs text-muted-foreground">${(test.price / 100).toFixed(2)} • {test.turnaroundTime}</span>
+                                    <span className="text-xs text-muted-foreground">₹{(test.price / 100).toFixed(2)} • {test.turnaroundTime}</span>
                                   </div>
                                 </SelectItem>
                               ))}
@@ -317,9 +317,9 @@ export default function BookTest() {
 
                 <div className="flex gap-4 pt-4">
                   {step === 2 && (
-                    <Button 
-                      type="button" 
-                      variant="outline" 
+                    <Button
+                      type="button"
+                      variant="outline"
                       onClick={() => setStep(1)}
                       className="h-12 px-6"
                     >
@@ -327,16 +327,16 @@ export default function BookTest() {
                     </Button>
                   )}
                   {step === 1 ? (
-                    <Button 
-                      type="button" 
+                    <Button
+                      type="button"
                       onClick={nextStep}
                       className="h-12 px-8 ml-auto"
                     >
                       Next Step
                     </Button>
                   ) : (
-                    <Button 
-                      type="submit" 
+                    <Button
+                      type="submit"
                       disabled={createBooking.isPending}
                       className="h-12 px-8 ml-auto flex-1 md:flex-none"
                     >
